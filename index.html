@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI EduPilot: VVUHSD Teacher's Guide</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    <script>
+      // CRITICAL FIX: Polyfill for process.env to prevent browser crashes
+      window.process = { env: { API_KEY: "" } };
+      
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['Inter', 'sans-serif'],
+              display: ['Space Grotesk', 'sans-serif'],
+            },
+            colors: {
+              'pilot-blue': '#2563EB',
+              'pilot-purple': '#9333EA',
+              'pilot-dark': '#0F172A',
+            }
+          }
+        }
+      }
+    </script>
+    <style>
+      body { background-color: #f8fafc; margin: 0; padding: 0; }
+      .gradient-text {
+        background-clip: text;
+        -webkit-background-clip: text;
+        color: transparent;
+        background-image: linear-gradient(to right, #2563EB, #9333EA);
+      }
+      .no-scrollbar::-webkit-scrollbar { display: none; }
+      .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+      @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+      .animate-fadeIn { animation: fadeIn 0.4s ease-out forwards; }
+      #error-overlay {
+        display: none; position: fixed; inset: 0; background: white; z-index: 9999;
+        padding: 2rem; font-family: monospace; overflow: auto;
+      }
+    </style>
+    <script type="importmap">
+{
+  "imports": {
+    "react": "https://esm.sh/react@18.2.0",
+    "react-dom": "https://esm.sh/react-dom@18.2.0",
+    "react-dom/client": "https://esm.sh/react-dom@18.2.0/client",
+    "react/jsx-runtime": "https://esm.sh/react@18.2.0/jsx-runtime",
+    "lucide-react": "https://esm.sh/lucide-react@0.344.0?external=react,react-dom",
+    "@google/genai": "https://esm.sh/@google/genai@1.33.0",
+    "react/": "https://esm.sh/react@^19.2.3/",
+    "react-dom/": "https://esm.sh/react-dom@^19.2.3/"
+  }
+}
+</script>
+</head>
+<body>
+    <div id="error-overlay"></div>
+    <div id="root"></div>
+    <script type="module" src="index.tsx"></script>
+    <script>
+      // Error recovery: show the error if the script fails to mount
+      window.onerror = function(msg, url, line, col, error) {
+        const overlay = document.getElementById('error-overlay');
+        if (overlay) {
+          overlay.style.display = 'block';
+          overlay.innerHTML = `
+            <div style="max-width: 800px; margin: auto;">
+              <h1 style="color: #ef4444;">Application Load Error</h1>
+              <p>The website failed to initialize. Details:</p>
+              <pre style="background: #f1f5f9; padding: 1rem; border-radius: 8px;">${msg}\n${error ? error.stack : ''}</pre>
+              <button onclick="location.reload()" style="background: #2563eb; color: white; padding: 0.5rem 1rem; border-radius: 4px; cursor: pointer;">Retry Load</button>
+            </div>
+          `;
+        }
+      };
+    </script>
+</body>
+</html>
