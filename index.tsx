@@ -5,11 +5,12 @@ import {
   ShieldCheck, Zap, Users, GraduationCap, School, 
   Download, MousePointerClick, Search, PenTool, ClipboardCheck, 
   ExternalLink, Sparkles, LayoutGrid, FolderOpen, HelpCircle, Award,
-  Lock, Brain, CheckCircle2, Loader2, Send
+  Lock, Brain, CheckCircle2, Loader2, Send, Lightbulb, FileText,
+  UserCheck, XCircle, VenetianMask, EyeOff, Calculator, Skull
 } from 'lucide-react';
 import { GoogleGenAI } from "@google/genai";
 
-// --- Constants & Types ---
+// --- Constants ---
 const DRIVE_LINK = "https://drive.google.com/drive/folders/1JwplS15rtJyk8Eq3BAV-0xvjuhjBD1id?usp=sharing";
 const LOGO_URL = "https://drive.google.com/thumbnail?id=1Uxyl8RlVy9N8BqNthfBZzLNa9GgDMD-l&sz=w400";
 
@@ -22,7 +23,8 @@ enum TabView {
   AI_PILOT = 'AI_PILOT'
 }
 
-// --- Component: Navigation ---
+// --- Components ---
+
 const Navigation = ({ currentTab, setTab }: { currentTab: TabView, setTab: (t: TabView) => void }) => {
   const navItems = [
     { id: TabView.HOME, label: 'Home', icon: Layout },
@@ -34,7 +36,7 @@ const Navigation = ({ currentTab, setTab }: { currentTab: TabView, setTab: (t: T
   ];
 
   return (
-    <nav className="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-gray-200 shadow-sm">
+    <nav className="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-gray-200 shadow-sm">
       <div className="max-w-7xl mx-auto px-4 flex justify-between h-16 items-center">
         <div className="flex items-center cursor-pointer gap-2" onClick={() => setTab(TabView.HOME)}>
           <img src={LOGO_URL} alt="Logo" className="h-10 w-auto" />
@@ -63,7 +65,6 @@ const Navigation = ({ currentTab, setTab }: { currentTab: TabView, setTab: (t: T
   );
 };
 
-// --- Component: AI Pilot (Gemini Scaffolder) ---
 const AIPilot = () => {
   const [subject, setSubject] = useState('');
   const [topic, setTopic] = useState('');
@@ -76,18 +77,17 @@ const AIPilot = () => {
     setResult(null);
 
     try {
-      const apiKey = (window as any).process?.env?.API_KEY || "";
-      const ai = new GoogleGenAI({ apiKey });
+      const ai = new GoogleGenAI({ apiKey: process.env.API_KEY || "" });
       const response = await ai.models.generateContent({
         model: 'gemini-3-flash-preview',
-        contents: `Design a P.I.L.O.T protocol lesson scaffold for ${subject} about ${topic}. AI should be a 'Co-Pilot' (brainstormer) not an 'Autopilot' (doing the work). Use markdown headers.`,
+        contents: `Design a P.I.L.O.T protocol lesson scaffold for ${subject} about ${topic}. AI should be a 'Co-Pilot' (brainstormer) not an 'Autopilot' (doing the work). Structure the response with sections for: 1. Lesson Objective, 2. The AI Power-Up (specific use), 3. The Human Pilot Role (student mastery task), 4. Ethical Check. Use Markdown.`,
         config: {
-          systemInstruction: "You are an educational consultant for VVUHSD schools specializing in ethical AI integration."
+          systemInstruction: "You are an expert educational consultant for VVUHSD. You help teachers integrate AI ethically using the P.I.L.O.T framework."
         }
       });
       setResult(response.text || "No response generated.");
     } catch (e) {
-      setResult("Check your API key configuration and try again.");
+      setResult("Configuration error. Please ensure the API key is active in this environment.");
     } finally {
       setLoading(false);
     }
@@ -102,7 +102,7 @@ const AIPilot = () => {
           </div>
           <div>
             <h2 className="text-3xl font-display font-bold text-gray-900">AI Lesson Scaffolder</h2>
-            <p className="text-gray-500 font-medium italic">Gemini-powered P.I.L.O.T integrations</p>
+            <p className="text-gray-500 font-medium italic">Create P.I.L.O.T-compliant activities</p>
           </div>
         </div>
 
@@ -112,16 +112,16 @@ const AIPilot = () => {
             <input 
               value={subject} 
               onChange={e => setSubject(e.target.value)}
-              placeholder="e.g. 10th Grade History" 
+              placeholder="e.g. 10th Grade English" 
               className="w-full bg-slate-50 border-2 border-gray-100 rounded-2xl px-6 py-4 outline-none focus:border-pilot-blue transition-all"
             />
           </div>
           <div className="space-y-2">
-            <label className="text-xs font-bold text-gray-400 uppercase tracking-widest ml-1">Topic</label>
+            <label className="text-xs font-bold text-gray-400 uppercase tracking-widest ml-1">Learning Topic</label>
             <input 
               value={topic} 
               onChange={e => setTopic(e.target.value)}
-              placeholder="e.g. Industrial Revolution" 
+              placeholder="e.g. Rhetorical Devices" 
               className="w-full bg-slate-50 border-2 border-gray-100 rounded-2xl px-6 py-4 outline-none focus:border-pilot-blue transition-all"
             />
           </div>
@@ -133,11 +133,14 @@ const AIPilot = () => {
           className="w-full bg-pilot-blue text-white font-bold text-xl py-6 rounded-2xl flex items-center justify-center gap-3 hover:bg-blue-700 transition-all shadow-xl disabled:opacity-50"
         >
           {loading ? <Loader2 className="animate-spin" /> : <Send size={24} />}
-          {loading ? 'Consulting Gemini...' : 'Generate Scaffold'}
+          {loading ? 'Consulting Gemini...' : 'Generate Flight Plan'}
         </button>
 
         {result && (
           <div className="mt-12 p-8 bg-blue-50/50 border-2 border-dashed border-blue-200 rounded-[2rem] animate-fadeIn">
+            <h4 className="text-pilot-blue font-bold text-xl mb-6 flex items-center gap-2">
+              <ClipboardCheck /> Lesson Result:
+            </h4>
             <div className="whitespace-pre-wrap text-gray-700 leading-relaxed font-sans prose prose-blue max-w-none">
               {result}
             </div>
@@ -148,7 +151,6 @@ const AIPilot = () => {
   );
 };
 
-// --- Component: Main App ---
 const App = () => {
   const [currentTab, setCurrentTab] = useState(TabView.HOME);
 
@@ -159,14 +161,14 @@ const App = () => {
           <div className="max-w-7xl mx-auto px-4 py-12 animate-fadeIn">
             <div className="text-center mb-16">
               <h2 className="text-4xl md:text-5xl font-display font-bold text-gray-900 mb-4">The 3 Pillars for Success</h2>
-              <p className="text-gray-500 text-xl font-medium">Foundation for a future where AI is a standard professional tool.</p>
+              <p className="text-gray-500 text-xl font-medium">Equipping teachers and students for a future with AI.</p>
             </div>
             
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 mb-20">
                <div className="space-y-6 text-center">
                   <h3 className="text-2xl font-bold uppercase tracking-tight text-pilot-blue flex items-center justify-center gap-2"><School /> Educator Framework</h3>
                   <div className="relative rounded-[2rem] overflow-hidden shadow-2xl border-4 border-white bg-white group cursor-zoom-in">
-                    <img src="https://drive.google.com/thumbnail?id=1iMZAtETmezwwOlm9rQdD-Y0lGpvGhedg&sz=w1200" className="w-full transition-transform duration-700 group-hover:scale-105" />
+                    <img src="https://drive.google.com/thumbnail?id=1iMZAtETmezwwOlm9rQdD-Y0lGpvGhedg&sz=w1200" className="w-full transition-transform duration-700 group-hover:scale-105" alt="Educator Framework" />
                     <div className="absolute inset-0 bg-pilot-dark/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
                        <a href="https://drive.google.com/file/d/1iMZAtETmezwwOlm9rQdD-Y0lGpvGhedg/view" target="_blank" className="bg-white text-pilot-dark px-8 py-4 rounded-full font-bold flex items-center gap-3 shadow-2xl">View High Res <ExternalLink size={20}/></a>
                     </div>
@@ -175,7 +177,7 @@ const App = () => {
                <div className="space-y-6 text-center">
                   <h3 className="text-2xl font-bold uppercase tracking-tight text-pilot-purple flex items-center justify-center gap-2"><GraduationCap /> Student Guide</h3>
                   <div className="relative rounded-[2rem] overflow-hidden shadow-2xl border-4 border-white bg-white group cursor-zoom-in">
-                    <img src="https://drive.google.com/thumbnail?id=10N5NxD9Mc_6aWbB5WcUtB4yltRuy2YHh&sz=w1200" className="w-full transition-transform duration-700 group-hover:scale-105" />
+                    <img src="https://drive.google.com/thumbnail?id=10N5NxD9Mc_6aWbB5WcUtB4yltRuy2YHh&sz=w1200" className="w-full transition-transform duration-700 group-hover:scale-105" alt="Student Guide" />
                     <div className="absolute inset-0 bg-pilot-dark/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
                        <a href="https://drive.google.com/file/d/10N5NxD9Mc_6aWbB5WcUtB4yltRuy2YHh/view" target="_blank" className="bg-white text-pilot-dark px-8 py-4 rounded-full font-bold flex items-center gap-3 shadow-2xl">View High Res <ExternalLink size={20}/></a>
                     </div>
@@ -185,18 +187,18 @@ const App = () => {
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
               {[
-                { title: 'Safety', icon: Lock, color: 'border-blue-500', bg: 'bg-blue-50', points: ['Clear Policy', 'Transparency', 'Human Oversight'] },
+                { title: 'Safety', icon: Lock, color: 'border-blue-500', bg: 'bg-blue-50', points: ['Clear Ethical Policy', 'Transparency', 'Human-in-the-loop Oversight'] },
                 { title: 'Equality', icon: Scale, color: 'border-amber-400', bg: 'bg-amber-50', points: ['Inclusive Access', 'Same Opportunity', 'Bias Awareness'] },
-                { title: 'Proficiency', icon: Brain, color: 'border-purple-500', bg: 'bg-purple-50', points: ['Pilot Mindset', 'Workflow Efficiency', 'Creative Boost'] }
+                { title: 'Proficiency', icon: Brain, color: 'border-purple-500', bg: 'bg-purple-50', points: ['Pilot Mindset', 'Workflow Efficiency', 'Creative Thought Partnership'] }
               ].map((p, i) => (
                 <div key={i} className={`bg-white rounded-[2rem] shadow-xl border-t-[10px] ${p.color} p-10 hover:-translate-y-2 transition-all`}>
                   <div className={`${p.bg} w-20 h-20 rounded-3xl flex items-center justify-center mb-8 shadow-sm`}>
                     <p.icon size={36} className="text-pilot-dark" />
                   </div>
-                  <h3 className="text-3xl font-display font-bold mb-6 uppercase">{p.title}</h3>
+                  <h3 className="text-3xl font-display font-bold mb-4 uppercase">{p.title}</h3>
                   <ul className="space-y-4">
                     {p.points.map((pt, j) => (
-                      <li key={j} className="flex items-center gap-3 font-semibold text-gray-700">
+                      <li key={j} className="flex items-center gap-3 font-medium text-gray-700">
                         <CheckCircle2 className="text-green-500" size={20} /> {pt}
                       </li>
                     ))}
@@ -209,23 +211,25 @@ const App = () => {
 
       case TabView.ETHICAL_USE:
         return (
-          <div className="max-w-6xl mx-auto px-4 py-12 animate-fadeIn text-center">
-             <div className="bg-pilot-blue rounded-[3rem] p-16 text-white shadow-2xl mb-16 relative overflow-hidden">
+          <div className="max-w-6xl mx-auto px-4 py-12 animate-fadeIn">
+             <div className="bg-pilot-blue rounded-[3rem] p-16 text-center text-white shadow-2xl mb-16 relative overflow-hidden">
+                <div className="absolute top-0 right-0 w-80 h-80 bg-white/10 rounded-full -mr-20 -mt-20 blur-3xl"></div>
                 <h2 className="text-5xl font-display font-bold uppercase mb-4 tracking-tight">Ethical AI Mastery</h2>
-                <p className="text-blue-100 text-2xl font-medium max-w-2xl mx-auto leading-relaxed">"Play Smart, Don't Cheat." Setting the gold standard for classroom integrity.</p>
+                <p className="text-blue-100 text-2xl font-medium max-w-2xl mx-auto">"Play Smart, Don't Cheat." Setting the standard for academic integrity.</p>
              </div>
+             
              <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
                 {[
-                  { id: '1q7ZLXz_B1QVr0CbWnGNUvZt8lzxNnDlD', title: 'Teacher Policy Guide', desc: 'Framework for AI usage policy.' },
-                  { id: '1x-ygYvKLprseRXqvQEs7VJelB4DDRU-9', title: 'Student AI Checklist', desc: 'Accountability check for learners.' }
+                  { id: '1q7ZLXz_B1QVr0CbWnGNUvZt8lzxNnDlD', title: 'Teacher Policy Guide', desc: 'Policy examples and classroom rules for AI usage.' },
+                  { id: '1x-ygYvKLprseRXqvQEs7VJelB4DDRU-9', title: 'Student AI Checklist', desc: 'Step-by-step accountability check for learners.' }
                 ].map(item => (
-                  <div key={item.id} className="bg-white p-8 rounded-[2.5rem] shadow-xl border border-gray-100 flex flex-col group">
+                  <div key={item.id} className="bg-white p-10 rounded-[2.5rem] shadow-xl border border-gray-100 flex flex-col group">
                      <div className="w-full aspect-[3/4] bg-slate-50 rounded-2xl overflow-hidden mb-8 border-4 border-white shadow-inner flex items-center justify-center">
-                        <img src={`https://drive.google.com/thumbnail?id=${item.id}&sz=w1000`} className="w-full h-full object-contain group-hover:scale-[1.03] transition-transform duration-500" />
+                        <img src={`https://drive.google.com/thumbnail?id=${item.id}&sz=w1000`} className="w-full h-full object-contain group-hover:scale-[1.03] transition-transform duration-500" alt={item.title} />
                      </div>
                      <h4 className="text-2xl font-bold mb-2">{item.title}</h4>
                      <p className="text-gray-500 mb-8">{item.desc}</p>
-                     <a href={`https://drive.google.com/file/d/${item.id}/view`} target="_blank" className="bg-pilot-blue text-white w-full py-5 rounded-2xl font-bold flex items-center justify-center gap-3 hover:bg-blue-700 transition-all shadow-lg">
+                     <a href={`https://drive.google.com/file/d/${item.id}/view`} target="_blank" className="bg-pilot-blue text-white w-full py-5 rounded-2xl font-bold text-center flex items-center justify-center gap-3 hover:bg-blue-700 transition-all text-lg shadow-lg">
                        Download Resource <Download />
                      </a>
                   </div>
@@ -238,11 +242,9 @@ const App = () => {
         return (
           <div className="max-w-5xl mx-auto px-4 py-12 animate-fadeIn">
              <h2 className="text-5xl font-display font-bold text-center mb-12 uppercase tracking-tighter">The P.I.L.O.T. Protocol</h2>
-             <div className="relative mb-20 rounded-[3rem] overflow-hidden shadow-2xl border-8 border-white ring-1 ring-gray-200 group">
-                <img src="https://drive.google.com/thumbnail?id=1Y8uy_8YqFkYTQdZUPXhxek_MTFD8hWxe&sz=w1200" className="w-full" />
-                <div className="absolute inset-0 bg-black/5 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                   <a href="https://drive.google.com/file/d/1Y8uy_8YqFkYTQdZUPXhxek_MTFD8hWxe/view" target="_blank" className="bg-white text-pilot-dark px-8 py-4 rounded-full font-bold shadow-2xl flex items-center gap-3">View Full Poster <ExternalLink size={20}/></a>
-                </div>
+             <div className="relative mb-20 rounded-[3rem] overflow-hidden shadow-2xl border-8 border-white ring-1 ring-gray-200">
+                <img src="https://drive.google.com/thumbnail?id=1Y8uy_8YqFkYTQdZUPXhxek_MTFD8hWxe&sz=w1200" className="w-full" alt="Protocol Poster" />
+                <a href="https://drive.google.com/file/d/1Y8uy_8YqFkYTQdZUPXhxek_MTFD8hWxe/view" target="_blank" className="absolute bottom-6 right-6 bg-white/95 px-6 py-3 rounded-full text-sm font-bold shadow-2xl flex items-center gap-2">Full Poster <ExternalLink size={16}/></a>
              </div>
 
              <div className="grid gap-8">
@@ -251,15 +253,15 @@ const App = () => {
                   { id: '2', t: 'Investigate', i: Search, d: "Verify everything. AI is a tool, not a fact-checker.", c: 'bg-amber-500' },
                   { id: '3', t: 'Learn Logic', i: HelpCircle, d: "Focus on the 'Why', not just the 'What'.", c: 'bg-purple-600' },
                   { id: '4', t: 'Own It', i: PenTool, d: "Use your own voice for final drafts.", c: 'bg-green-600' },
-                  { id: '5', t: 'Test Solo', i: ClipboardCheck, d: "Ensure you can solve problems without AI help.", c: 'bg-red-600' }
+                  { id: '5', t: 'Test Solo', i: ClipboardCheck, d: "Ensure you can perform without AI help.", c: 'bg-red-600' }
                 ].map(s => {
                   const Icon = s.i;
                   return (
-                    <div key={s.id} className="bg-white flex flex-col md:flex-row items-center p-10 rounded-[2rem] shadow-xl border border-gray-50 hover:shadow-2xl transition-all gap-10 group">
-                      <div className={`w-20 h-20 ${s.c} text-white rounded-[2rem] flex items-center justify-center font-bold text-4xl shadow-lg group-hover:rotate-6 transition-transform`}>{s.id}</div>
+                    <div key={s.id} className="bg-white flex flex-col md:flex-row items-center p-10 rounded-[2rem] shadow-xl border border-gray-50 hover:shadow-2xl transition-all gap-10">
+                      <div className={`w-20 h-20 ${s.c} text-white rounded-3xl flex items-center justify-center font-bold text-4xl shadow-lg shrink-0`}>{s.id}</div>
                       <div>
-                        <h4 className="font-bold text-3xl mb-3 flex items-center gap-4 text-gray-800"><Icon size={28} className="text-gray-400" /> {s.t}</h4>
-                        <p className="text-gray-600 text-xl font-medium leading-snug">{s.d}</p>
+                        <h4 className="font-bold text-3xl mb-3 flex items-center gap-3"><Icon size={28} className="text-gray-400" /> {s.t}</h4>
+                        <p className="text-gray-600 text-xl font-medium leading-relaxed">{s.d}</p>
                       </div>
                     </div>
                   );
@@ -271,27 +273,27 @@ const App = () => {
       case TabView.TOOLS:
         return (
           <div className="max-w-7xl mx-auto px-4 py-12 animate-fadeIn">
-            <div className="bg-indigo-600 p-12 rounded-[3.5rem] text-white flex flex-col md:flex-row items-center justify-between mb-16 shadow-2xl">
+            <div className="bg-indigo-600 p-12 rounded-[3rem] text-white flex flex-col md:flex-row items-center justify-between mb-16 shadow-2xl">
                <div className="mb-6 md:mb-0">
-                 <h3 className="text-4xl font-bold flex items-center gap-4 mb-2"><FolderOpen size={40} /> Digital Resources</h3>
+                 <h3 className="text-4xl font-bold flex items-center gap-4 mb-2"><FolderOpen size={40} /> Digital Resource Drive</h3>
                  <p className="text-indigo-100 text-xl font-medium">Posters, handouts, and district curriculum assets.</p>
                </div>
-               <a href={DRIVE_LINK} target="_blank" className="px-10 py-5 bg-white text-indigo-600 font-bold rounded-2xl flex items-center gap-3 hover:bg-gray-100 transition-all text-xl shadow-lg">Open Resource Drive <ExternalLink /></a>
+               <a href={DRIVE_LINK} target="_blank" className="px-10 py-5 bg-white text-indigo-600 font-bold rounded-2xl flex items-center gap-3 hover:bg-gray-100 transition-all text-xl shadow-lg">Open Drive <ExternalLink /></a>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-10 mb-20">
                {[
                  { t: 'Classroom AI', i: Sparkles, c: 'bg-blue-600', l: 'https://classroom.google.com/ai', d: 'Google Workspace official AI educator tools.' },
-                 { t: 'Educator Certs', i: Award, c: 'bg-purple-600', l: 'https://edu.google.com/intl/ALL_us/learning-center/certifications/', d: 'Professional training pathways.' },
+                 { t: 'Educator Certs', i: Award, c: 'bg-purple-600', l: 'https://edu.google.com/intl/ALL_us/learning-center/certifications/', d: 'Professional training and badge pathways.' },
                  { t: 'District Portal', i: LayoutGrid, c: 'bg-teal-600', l: 'http://aiapps.vvuhsd.org/', d: 'Approved VVUHSD AI application list.' }
                ].map((tool, idx) => (
-                 <div key={idx} className="bg-white p-12 rounded-[3rem] shadow-xl border border-gray-50 text-center flex flex-col hover:-translate-y-3 transition-all group">
-                    <div className={`${tool.c} text-white w-20 h-20 rounded-[2rem] flex items-center justify-center mx-auto mb-8 shadow-lg group-hover:rotate-12 transition-transform`}>
+                 <div key={idx} className="bg-white p-12 rounded-[2.5rem] shadow-xl border border-gray-100 text-center flex flex-col hover:translate-y-[-8px] transition-all group">
+                    <div className={`${tool.c} text-white w-20 h-20 rounded-3xl flex items-center justify-center mx-auto mb-8 shadow-lg group-hover:rotate-12 transition-transform`}>
                       <tool.i size={36} />
                     </div>
                     <h3 className="text-2xl font-bold mb-4">{tool.t}</h3>
                     <p className="text-gray-500 mb-10 flex-grow text-lg leading-snug">{tool.d}</p>
-                    <a href={tool.l} target="_blank" className={`${tool.c} text-white w-full py-4 rounded-2xl font-bold hover:brightness-110 shadow-md text-lg transition-all`}>Launch Platform</a>
+                    <a href={tool.l} target="_blank" className={`${tool.c} text-white w-full py-4 rounded-2xl font-bold hover:brightness-110 shadow-md text-lg transition-all`}>Visit Portal</a>
                  </div>
                ))}
             </div>
@@ -307,10 +309,10 @@ const App = () => {
 
       default:
         return (
-          <div className="max-w-7xl mx-auto px-4 py-20 text-center animate-fadeIn">
-            <h1 className="text-5xl md:text-8xl font-display font-bold text-gray-900 mb-8 tracking-tighter leading-tight">
-              Equipping Students <br />
-              <span className="gradient-text">for a Future with AI</span>
+          <div className="max-w-7xl mx-auto px-4 py-16 md:py-24 text-center animate-fadeIn">
+            <h1 className="text-5xl md:text-8xl font-display font-bold text-gray-900 mb-8 tracking-tighter">
+              Equipping Students for a <br />
+              <span className="gradient-text">Future with AI</span>
             </h1>
             <p className="mt-4 text-2xl md:text-3xl text-gray-500 max-w-4xl mx-auto mb-16 font-medium leading-relaxed">
               Transitioning from <span className="text-gray-900 font-bold italic underline decoration-red-500">"Autopilot"</span> to <span className="text-pilot-blue font-bold italic underline decoration-pilot-blue">"Pilot"</span>. A guide for VVUHSD educators.
@@ -324,7 +326,7 @@ const App = () => {
               </button>
             </div>
             
-            <div className="relative group max-w-5xl mx-auto mb-32">
+            <div className="relative group max-w-6xl mx-auto mb-32">
               <div className="absolute -inset-2 bg-gradient-to-r from-pilot-blue to-pilot-purple rounded-[3.5rem] blur-3xl opacity-20 group-hover:opacity-40 transition duration-1000"></div>
               <div className="relative aspect-video rounded-[3rem] overflow-hidden shadow-2xl border-[16px] border-white bg-gray-900">
                 <iframe className="w-full h-full" src="https://www.youtube.com/embed/5VJj9hkUQe4" title="Intro Video" frameBorder="0" allowFullScreen></iframe>
@@ -333,13 +335,13 @@ const App = () => {
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-12">
                {[
-                 { t: 'Safety First', d: 'Ethical guidelines and transparency are our base.', i: ShieldCheck, c: 'text-blue-600' },
+                 { t: 'Safety First', d: 'Ethical guidelines and transparency are our foundation.', i: ShieldCheck, c: 'text-blue-600' },
                  { t: 'Equal Access', i: Users, d: 'Bridging the digital divide for every district learner.', c: 'text-amber-500' },
                  { t: 'Proficiency', i: Zap, d: 'Empowering students to be responsible masters of AI.', c: 'text-purple-600' }
                ].map((item, i) => (
                  <div key={i} className="bg-white p-12 rounded-[2.5rem] shadow-xl border border-gray-50 text-center flex flex-col items-center">
                    <div className={`${item.c} mb-6`}><item.i size={56}/></div>
-                   <h4 className="text-2xl font-bold mb-4 uppercase tracking-tight">{item.t}</h4>
+                   <h4 className="text-2xl font-bold mb-4 uppercase">{item.t}</h4>
                    <p className="text-gray-500 text-lg leading-relaxed">{item.d}</p>
                  </div>
                ))}
@@ -360,7 +362,7 @@ const App = () => {
           <img src={LOGO_URL} alt="Footer Logo" className="h-10" />
         </div>
         <p className="font-bold text-lg mb-2">AI EduPilot Framework &copy; {new Date().getFullYear()}</p>
-        <p className="text-sm italic text-gray-400">Victor Valley Union High School District • Empowering Tomorrow's Leaders</p>
+        <p className="text-sm italic text-gray-400">Victor Valley Union High School District • Research-Based Implementation</p>
       </footer>
     </div>
   );
